@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Resultados del dueño</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work: herramienta de análisis del dueño, sobria, como Concreapp
+   IDEA un reporte comercial mensual de concretera: m³ primero, todo cuadra
+   PICTURE la cifra de m³ colados con su comparación; abajo la historia de 36 meses
+   COLOUR fondo gris claro de la app, tarjetas blancas, azul concreto para colado, gris para cotizado, rojo apagado para perdido
+   TYPE fuente del sistema, como la app
+   LAYOUT laptop: filtros arriba, resultado ancho, tabla, dos análisis lado a lado, historia; teléfono: todo en una columna */
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#0c1117);--card:light-dark(#fff,#141b24);--ink:light-dark(#111827,#e6e9ee);--mut:light-dark(#4b5563,#9aa4b2);--line:light-dark(#e5e7eb,#263140);--soft:light-dark(#f9fafb,#10161e);--col:light-dark(#174a7c,#6fa8e0);--cot:light-dark(#8a96a8,#7d8a9c);--per:light-dark(#b42318,#f0857a);--up:light-dark(#067647,#4fcf8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html.fijo{overflow:hidden}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header.app{background:var(--card);border-bottom:1px solid var(--line)}
+header.app .wrap{display:flex;align-items:center;gap:20px;min-height:52px;flex-wrap:wrap}
+.logo{font-weight:800;letter-spacing:-.01em}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{padding:8px 12px;border-radius:10px;color:var(--mut);text-decoration:none;font-weight:600;font-size:14px}
+nav a.on{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.filtros{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.filtros .wrap{display:flex;align-items:end;gap:12px 20px;flex-wrap:wrap;padding-block:12px}
+h1{font-size:clamp(24px,3vw,30px);line-height:1.1;letter-spacing:-.02em;margin:0 auto 0 0}
+label.f{display:grid;gap:3px;font-size:13px;font-weight:700;color:var(--mut)}
+select{font:inherit;font-size:16px;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:42px;padding:0 10px;min-width:190px}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{font:inherit;font-size:14px;font-weight:600;border:0;background:none;color:var(--mut);padding:8px 12px;border-radius:7px;cursor:pointer;min-height:36px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+main{padding-block:14px 40px;display:grid;gap:18px}
+.notabar{display:flex;justify-content:space-between;gap:4px 16px;flex-wrap:wrap;align-items:center}
+.nota{font-size:13px;color:var(--mut);margin:0}
+.linkdef{font:inherit;font-size:13px;font-weight:600;color:var(--col);background:none;border:0;padding:8px 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.sec{font-size:13px;font-weight:700;color:var(--mut);margin:0 0 4px}
+h2{font-size:20px;line-height:1.25;letter-spacing:-.01em;margin:0 0 14px}
+.res{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:0}
+.res>div{padding:4px 22px}.res>div:first-child{padding-left:0}.res>div+div{border-left:1px solid var(--line)}
+.k{font-size:14px;font-weight:700}.k i{font-style:normal;display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
+.big{font-size:clamp(40px,6vw,58px);font-weight:800;letter-spacing:-.03em;line-height:1.05;white-space:nowrap}
+.mid{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.u{font-size:.5em;font-weight:700;color:var(--mut);margin-left:4px}
+.def{font-size:13px;color:var(--mut);margin:6px 0 0}
+.chg{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 9px;margin-top:6px;white-space:nowrap}
+.chg.bien{background:color-mix(in srgb,var(--up) 14%,transparent);color:var(--up)}
+.chg.mal{background:color-mix(in srgb,var(--per) 13%,transparent);color:var(--per)}
+.chg.neu{background:var(--soft);color:var(--mut)}
+.cmp{margin-top:14px;display:grid;gap:6px;font-size:13px;color:var(--mut)}
+.cmp div{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:8px;align-items:center}
+.bar{height:10px;border-radius:3px;background:var(--col)}
+.bar.prev{background:color-mix(in srgb,var(--col) 30%,var(--card))}
+.buscar{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+.buscar input{font:inherit;font-size:16px;flex:1 1 220px;max-width:360px;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);color:var(--ink)}
+.buscar input:focus{outline:2px solid var(--col);outline-offset:1px}
+.cuantos{font-size:13px;color:var(--mut)}
+.tw{overflow-x:auto;max-height:560px;overflow-y:auto;border-top:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{position:sticky;top:0;background:var(--card);text-align:right;font-size:12px;color:var(--mut);font-weight:700;padding:0;border-bottom:1px solid var(--line)}
+th button{font:inherit;color:inherit;background:none;border:0;padding:10px 8px;cursor:pointer;width:100%;text-align:inherit;white-space:nowrap}
+th[aria-sort] button{color:var(--ink)}
+th:first-child{text-align:left}
+td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td:first-child{text-align:left;white-space:normal}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--soft)}
+tbody tr:focus-visible{outline:2px solid var(--col);outline-offset:-2px}
+td small{display:block;color:var(--mut);font-size:12px}
+.cb{display:grid;grid-template-columns:minmax(40px,1fr) 5em;gap:8px;align-items:center}
+.cb .bar{height:8px}
+.tot td{font-weight:800;background:var(--soft);cursor:default}
+.vacio td{text-align:left;color:var(--mut);cursor:default;white-space:normal}
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.stack{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:2px 0 14px;gap:2px}
+.stack button{display:block;height:100%;border:0;padding:0;cursor:pointer}
+.stack button.on{box-shadow:inset 0 0 0 2px var(--ink)}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto 3.4em;gap:10px;align-items:center;padding:8px 6px;border-radius:8px;width:100%;font:inherit;color:inherit;background:none;border:0;text-align:left;cursor:pointer}
+.row:hover,.row.on{background:var(--soft)}
+.row.on{box-shadow:inset 3px 0 0 var(--ink)}
+.row .n{font-weight:700;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.row .p{color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
+.row .bar{height:8px}
+.row.mot{grid-template-columns:minmax(0,10.5em) minmax(0,1fr) auto auto 3.4em}
+.row .c{color:var(--mut);font-size:13px;white-space:nowrap;text-align:right}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.det{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.det h3{font-size:14px;margin:0 0 6px}
+.det li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.det ul{list-style:none;margin:0;padding:0}
+.det small{color:var(--mut);display:block;font-size:12.5px}
+.cuatro{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 14px}
+.cuatro div{background:var(--soft);border-radius:10px;padding:8px 10px}
+.cuatro span{display:block;font-size:12px;color:var(--mut)}
+.cuatro b{font-size:17px;white-space:nowrap}
+.fig{position:relative;height:300px;margin-top:6px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:pan-y}
+.fig svg:focus-visible{outline:2px solid var(--col);outline-offset:2px;border-radius:6px}
+svg text{font-size:12px;fill:var(--mut);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--card);font-size:13px;padding:6px 9px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-100%);font-weight:600}
+.mesdet{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px}
+.mesdet b{font-size:18px;white-space:nowrap}
+.ley{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:8px}
+.ley i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.hist{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px;margin-bottom:6px}
+.hist div{background:var(--soft);border-radius:12px;padding:10px 12px}
+.velo{position:fixed;inset:0;background:rgb(0 0 0/.35);z-index:20;display:flex;justify-content:flex-end}
+.panel{background:var(--card);width:min(460px,100%);height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:0 max(20px,env(safe-area-inset-right,0px)) 30px 20px;border-left:1px solid var(--line)}
+.panel:focus{outline:none}
+.phead{position:sticky;top:0;background:var(--card);padding:max(14px,env(safe-area-inset-top,0px)) 0 10px;border-bottom:1px solid var(--line);margin-bottom:12px;z-index:1}
+.volver{font:inherit;font-weight:700;font-size:14px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;min-height:42px;padding:0 14px;cursor:pointer;margin-bottom:10px}
+.volver:focus-visible{outline:2px solid var(--col);outline-offset:2px}
+.ctx{font-size:13px;color:var(--mut);margin:2px 0 0}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 12px}
+.tres div{background:var(--soft);border-radius:12px;padding:10px}
+.tres b{display:block;font-size:19px;white-space:nowrap}
+.mini{display:flex;align-items:end;gap:3px;height:90px;margin:8px 0 2px}
+.mini span{flex:1;background:color-mix(in srgb,var(--col) 40%,var(--card));border-radius:2px 2px 0 0}
+.mini span.u{background:var(--col)}
+.mlab{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut)}
+.panel h4{font-size:14px;margin:18px 0 4px}
+.panel .row{cursor:default;padding:5px 0}.panel .row:hover{background:none}
+.row.pm{grid-template-columns:minmax(0,1fr) auto auto 3em;border-bottom:1px solid var(--line);border-radius:0}
+.row.pm.hd{font-size:12px;font-weight:700;color:var(--mut)}
+.defs ol{padding-left:20px;margin:6px 0 0;font-size:14px;color:var(--mut)}.defs li{margin:8px 0}.defs b{color:var(--ink)}
+@media(max-width:860px){.dos{grid-template-columns:minmax(0,1fr)}.res{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.res>div:first-child{grid-column:1/-1;padding:0 0 16px;border-bottom:1px solid var(--line);margin-bottom:12px}.res>div:nth-child(2){padding-left:0;border-left:0}}
+@media(max-width:600px){.card{padding:16px}.hs{display:none}table{font-size:13px}th button,td{padding:8px 4px}.cb{grid-template-columns:minmax(0,1fr)}.cb .bar{display:none}.row{grid-template-columns:7.2em minmax(0,1fr) auto 3em}.row.mot{grid-template-columns:minmax(0,1fr) auto 3em}.row.mot .bw,.row.mot .c{display:none}.row.pm{grid-template-columns:minmax(0,1fr) auto auto 2.8em}.res>div{padding:2px 10px}.mid{font-size:24px}select{min-width:0;width:100%}label.f{flex:1 1 100%}.fig{height:240px}.cuatro{grid-template-columns:repeat(2,minmax(0,1fr))}.tres b{font-size:16px}.tres div{padding:8px}.buscar input{max-width:none}}
+</style>
+</head>
+<body>
+
+<header class="app"><div class="wrap"><span class="logo">Concreapp</span>
+<nav aria-label="Secciones del dueño"><a href="#">Mi equipo</a><a href="#" class="on" aria-current="page">Resultados</a><a href="#">Configuración</a></nav></div></header>
+
+<div class="filtros"><div class="wrap">
+<h1>Resultados</h1>
+<label class="f" for="plaza">Plaza<select id="plaza"></select></label>
+<div class="f"><span class="sec" style="margin:0 0 3px">Periodo</span><div class="seg" role="group" aria-label="Periodo" id="per">
+<button data-p="mes">Este mes</button><button data-p="pasado">Mes pasado</button><button data-p="anio">Este año</button></div></div>
+</div></div>
+
+<main class="wrap">
+<div class="notabar"><p class="nota" id="nota"></p><button class="linkdef" id="defs">¿Cómo se calculan estos resultados?</button></div>
+
+<section class="card" aria-labelledby="t1">
+<p class="sec">1 · Resultado del periodo</p>
+<h2 id="t1"></h2>
+<div class="res">
+<div><div class="k"><i style="background:var(--col)"></i>m³ colados</div><div class="big" id="col"></div><div id="colChg"></div>
+<p class="def">Concreto que ya se coló y se vendió. Es la venta real.</p>
+<div class="cmp" id="cmp"></div></div>
+<div><div class="k"><i style="background:var(--cot)"></i>m³ cotizados</div><div class="mid" id="cot"></div><div id="cotChg"></div>
+<p class="def">Cada obra cotizada en el periodo, una sola vez, con su última cotización. No es venta.</p><p class="def" id="cotObr"></p></div>
+<div><div class="k"><i style="background:var(--per)"></i>m³ perdidos</div><div class="mid" id="per2"></div><div id="perChg"></div>
+<p class="def" id="perDef"></p></div>
+</div></section>
+
+<section class="card" aria-labelledby="t2">
+<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start">
+<div><p class="sec">2 · Resultados por vendedor</p><h2 id="t2"></h2></div>
+<div class="seg" id="vista" role="group" aria-label="Ver por"><button data-v="vend">Por vendedor</button><button data-v="plaza">Por plaza</button></div></div>
+<div class="buscar"><input id="q" type="search" placeholder="Buscar vendedor por nombre" aria-label="Buscar vendedor por nombre" autocomplete="off"><span class="cuantos" id="cuantos" aria-live="polite"></span></div>
+<div class="tw"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+<p class="def">Toca un renglón para ver su detalle. Ordena tocando el título de cada columna.</p>
+</section>
+
+<div class="dos">
+<section class="card" aria-labelledby="t3">
+<p class="sec">3 · ¿A quién le vendemos?</p><h2 id="t3"></h2>
+<div class="stack" id="stk"></div>
+<div id="tipos"></div>
+<div class="det" id="tdet"></div>
+<p class="def">m³ colados según el tipo del cliente principal de la obra. El % es sobre todo lo colado del periodo. Toca un tipo para ver su detalle.</p>
+</section>
+<section class="card" aria-labelledby="t4">
+<p class="sec">4 · ¿Por qué perdemos ventas?</p><h2 id="t4"></h2>
+<div id="mots"></div>
+<div class="det" id="det"></div>
+</section>
+</div>
+
+<section class="card" aria-labelledby="t5">
+<p class="sec">5 · Evolución del negocio</p><h2 id="t5"></h2>
+<div class="hist" id="hist"></div>
+<div class="fig" id="fig"><svg id="svg" role="img" tabindex="0" aria-label="m³ colados por mes. Usa las flechas para cambiar de mes."></svg><div class="tip" id="tip" hidden></div></div>
+<div class="mesdet" id="mesdet" aria-live="polite"></div>
+<div class="ley"><span><i style="background:var(--col)"></i>Meses del periodo elegido</span><span><i style="background:color-mix(in srgb,var(--col) 32%,var(--card))"></i>Otros meses</span><span><i style="background:var(--ink);height:3px;vertical-align:3px"></i>Promedio de 3 meses (suaviza los altibajos)</span></div>
+<p class="def">Toca una barra para ver su mes. Diciembre 2026 va en curso (rayado).</p>
+</section>
+</main>
+<div class="velo" id="velo" hidden><aside class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="pt" tabindex="-1"></aside></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const fmt=n=>Math.round(n).toLocaleString('es-MX');
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const may=s=>s[0].toUpperCase()+s.slice(1);
+let sd=20261202;const r=()=>{sd=sd*16807%2147483647;return sd/2147483647};
+const TIPOS=['Constructoras','Ingenieros','Arquitectos','Albañiles','Particulares'];
+const MOTIVOS=['Se fue con otra concretera','Precio','No realizó la obra','Canceló el proyecto','No respondió','Otro motivo'];
+const COMP=['Concretos Ficticios del Pacífico','Premezclados Demo','Mezclas Ejemplo'];
+const OB1=['Casa','Losa','Bodega','Torre','Local comercial','Nave industrial','Fraccionamiento','Escuela','Barda','Cisterna','Banqueta','Clínica'];
+const OB2=['Las Quintas','Centro','Del Valle','Los Pinos','Bugambilias','La Campiña','El Mirador','Portales','Del Río','Las Palmas'];
+const NOM=['Alberto','Beatriz','César','Dolores','Ernesto','Fabiola','Gerardo','Hilda','Ignacio','Jazmín','Leonel','Marisol','Noé','Olga','Pedro','Rocío','Samuel','Teresa','Vicente','Yolanda'];
+const APE=['Acosta','Bojórquez','Camacho','Durán','Escobar','Fierro','Gastélum','Heredia','Inzunza','Jiménez','Lizárraga','Montoya','Navarro','Ochoa','Parra','Rendón','Salazar','Urías','Vega','Zamudio'];
+const EMP=['Alameda','Brisa Norte','Cerro Azul','Delta','Estrella','Faro','Granito','Horizonte','Jacarandas','Lomas','Monte Real','Nogal','Oasis','Pilares','Roble','Sierra'];
+const PL=[
+{id:'cul',n:'Culiacán',v:['Andrea Félix','Bruno Castro','Carla Ibarra','Diego Lugo'],s:300,t:1.12,mo:[30,22,14,10,16,8],ti:[42,24,10,14,10]},
+{id:'maz',n:'Mazatlán',v:['Elena Ríos','Fernando Osuna','Gabriela Tirado'],s:280,t:1.08,mo:[22,36,12,10,12,8],ti:[38,18,18,14,12]},
+{id:'moc',n:'Los Mochis',v:['Héctor Zazueta','Iván Beltrán','Julia Soto'],s:240,t:1.04,mo:[26,24,16,12,14,8],ti:[34,22,8,22,14]},
+{id:'gsv',n:'Guasave',v:['Karla Medina','Luis Armenta'],s:210,t:.88,mo:[46,18,12,8,10,6],ti:[28,18,6,30,18]},
+{id:'nav',n:'Navolato',v:['Mario Quintero','Nora Valdez'],s:170,t:1.02,mo:[18,26,20,12,16,8],ti:[22,16,6,34,22]},
+{id:'gml',n:'Guamúchil',v:['Óscar Leyva','Paola Cázarez'],s:160,t:.99,mo:[24,24,18,10,16,8],ti:[24,18,6,30,22]},
+{id:'her',n:'Hermosillo',v:['Raúl Encinas','Sofía Duarte','Tomás Gil','Úrsula Peña'],s:290,t:1.15,mo:[28,30,10,10,14,8],ti:[46,22,12,10,10]},
+{id:'lpz',n:'La Paz',v:['Valeria Cota','Ximena Lucero'],s:220,t:1.06,mo:[20,30,14,14,14,8],ti:[30,20,20,12,18]}];
+const PN=Object.fromEntries(PL.map(p=>[p.id,p.n]));
+const SE=[.86,.9,1,1.04,1.1,1.06,.88,.9,.94,1.05,1.1,.82];
+const al=a=>a[Math.floor(r()*a.length)];
+const pick=w=>{let x=r()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){x-=w[i];if(x<0)return i}return w.length-1};
+const split=(tot,w)=>{const z=w.map(x=>x*(.8+.4*r())),s=z.reduce((a,b)=>a+b,0),raw=z.map(x=>x/s*tot),f=raw.map(Math.floor);let rest=tot-f.reduce((a,b)=>a+b,0);raw.map((x,i)=>[x-f[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,rest).forEach(([,i])=>f[i]++);return f};
+const persona=()=>al(NOM)+' '+al(APE)+' '+al(APE);
+const EMP0=['Constructora','Grupo','Desarrollos','Edificaciones'],EMP2=['','del Pacífico','y Asociados','del Valle','Norte','Industrial','del Noroeste','Urbana'],USADOS=new Set;
+const nombreCli=t=>{let n;do{n=t===0?`${al(EMP0)} ${al(EMP)} ${al(EMP2)}`.trim():t===1?'Ing. '+persona():t===2?'Arq. '+persona():persona()}while(USADOS.has(n));USADOS.add(n);return n};
+// Tramos: cada mes en «a» (días 1–2) y «b» (3 al fin); diciembre 2026 solo «a» (hoy es 2 de diciembre).
+const SL=[];for(let y=2024;y<=2026;y++)for(let m=0;m<12;m++){const d=new Date(y,m+1,0).getDate();SL.push({k:`${y}-${m}-a`,y,m,f:2/d,d0:1,d1:2});if(!(y===2026&&m===11))SL.push({k:`${y}-${m}-b`,y,m,f:1-2/d,d0:3,d1:d})}
+const V=[],CL=[],BY={};let NOB=0;SL.forEach(s=>BY[s.k]=[]);
+PL.forEach(p=>p.v.forEach(n=>{const v={id:V.length,n,p:p.id,b:p.s*(.65+.7*r()),k:1.7+.6*r()};V.push(v);
+// Cartera de clientes del vendedor: cada cliente tiene un tipo y de 1 a 3 obras.
+const mis=[[],[],[],[],[]],nc=16+Math.floor(r()*12);
+for(let i=0;i<nc;i++){const t=i<5?i:pick(p.ti),c={id:CL.length,n:nombreCli(t),t,v:v.id,p:p.id,ob:[...Array(1+Math.floor(r()*3))].map(()=>NOB++)};CL.push(c);mis[t].push(c)}
+SL.forEach(s=>{const mi=(s.y-2024)*12+s.m,col=Math.round(v.b*SE[s.m]*p.t**(mi/12)*(.82+.36*r())*s.f);
+const ti=split(col,p.ti),cl=[];
+ti.forEach((t,i)=>{if(!t)return;const k=Math.max(1,Math.min(4,Math.round(t/45)));split(t,Array(k).fill(1)).forEach(m3=>{if(!m3)return;const c=mis[i][Math.floor(r()**2*mis[i].length)];cl.push({c:c.id,o:al(c.ob),t:i,m3})})});
+// Cotizado: cada obra una vez, con su última versión; «env» cuenta cada envío (recotizaciones incluidas).
+const tg=col*v.k*(.85+.3*r()),nq=Math.max(0,Math.round(tg/40+(r()-.5)*1.2));let cot=0,env=0;
+for(let i=0;i<nq;i++){cot+=Math.round(6+r()**2*120);env+=r()<.7?1:r()<.75?2:3}
+const nl=Math.max(0,Math.round(cot*(.22+.16*r())/34+(r()-.5)*1.2)),perd=[];
+for(let i=0;i<nl;i++){const mo=pick(p.mo);perd.push({m3:Math.round(4+r()**2*92),mo,obra:al(OB1)+' '+al(OB2),dia:s.d0+Math.floor(r()*(s.d1-s.d0+1)),y:s.y,m:s.m,v:v.id,p:p.id,comp:mo===0?al(COMP):null})}
+BY[s.k].push({v:v.id,p:p.id,col,cot,nob:nq,env,ti,cl,perd})})}));
+const keys=f=>SL.filter(f).map(s=>s.k);
+const PER={mes:{cur:keys(s=>s.y===2026&&s.m===11),prev:keys(s=>s.y===2026&&s.m===10&&s.d0===1),txt:'del 1 al 2 de diciembre',nombre:'1 y 2 de diciembre de 2026',prevTxt:'1–2 nov',meses:[[2026,11]]},
+pasado:{cur:keys(s=>s.y===2026&&s.m===10),prev:keys(s=>s.y===2026&&s.m===9),txt:'en noviembre',nombre:'noviembre 2026',prevTxt:'octubre',meses:[[2026,10]]},
+anio:{cur:keys(s=>s.y===2026),prev:keys(s=>s.y===2025&&(s.m<11||s.d0===1)),txt:'en 2026, al 2 de diciembre',nombre:'2026, al 2 de diciembre',prevTxt:'el mismo tramo de 2025',meses:[...Array(12)].map((_,i)=>[2026,i])}};
+const nuevo=()=>({col:0,cot:0,per:0,n:0,nob:0,env:0,ti:[0,0,0,0,0],mn:[0,0,0,0,0,0],mm:[0,0,0,0,0,0]});
+function agg(ks,pl){const a=nuevo();a.lost=[];a.v={};a.p={};a.tc=[{},{},{},{},{}];a.to=TIPOS.map(()=>new Set);
+ks.forEach(k=>BY[k].forEach(x=>{if(pl!=='todas'&&x.p!==pl)return;const pv=x.perd.reduce((s,q)=>s+q.m3,0);
+for(const e of [a,a.v[x.v]??=nuevo(),a.p[x.p]??=nuevo()]){e.col+=x.col;e.cot+=x.cot;e.per+=pv;e.n+=x.perd.length;e.nob+=x.nob;e.env+=x.env;x.ti.forEach((t,i)=>e.ti[i]+=t);x.perd.forEach(q=>{e.mn[q.mo]++;e.mm[q.mo]+=q.m3})}
+x.perd.forEach(q=>a.lost.push(q));x.cl.forEach(c=>{a.tc[c.t][c.c]=(a.tc[c.t][c.c]||0)+c.m3;a.to[c.t].add(c.o)})}));return a}
+const chg=(c,p,subirBien=true)=>{if(!p)return'<span class="chg neu">sin comparación</span>';const d=Math.round((c-p)/p*100);const cl=d===0?'neu':(d>0)===subirBien?'bien':'mal';return`<span class="chg ${cl}">${d>0?'▲':d<0?'▼':'='} ${Math.abs(d)} %</span>`};
+const S={plaza:'todas',per:new Date(2026,11,2).getDate()<=5?'pasado':'mes',vista:'vend',sort:'col',dir:-1,mo:null,ti:null,q:'',mes:null};
+const finDe=p=>p==='pasado'?34:35;
+$('#plaza').innerHTML=`<option value="todas">Todo el negocio (${PL.length} plazas)</option>`+PL.map(p=>`<option value="${p.id}">${p.n}</option>`).join('');
+$('#plaza').onchange=e=>{S.plaza=e.target.value;S.mo=null;render()};
+document.querySelectorAll('#per button').forEach(b=>b.onclick=()=>{S.per=b.dataset.p;S.mo=null;S.mes=null;render()});
+document.querySelectorAll('#vista button').forEach(b=>b.onclick=()=>{S.vista=b.dataset.v;tabla()});
+$('#q').oninput=e=>{S.q=e.target.value;if(S.q.trim()&&S.vista==='plaza')S.vista='vend';tabla()};
+$('#defs').onclick=e=>abrirDef(e.currentTarget);
+let A,B;
+function render(){const P=PER[S.per];A=agg(P.cur,S.plaza);B=agg(P.prev,S.plaza);if(S.mes===null)S.mes=finDe(S.per);const lugar=S.plaza==='todas'?'':' en '+PN[S.plaza];
+document.querySelectorAll('#per button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===S.per));
+$('#nota').textContent=S.per==='mes'?'Diciembre lleva 2 días: compara contra el 1 y 2 de noviembre.':S.per==='pasado'?'Noviembre completo contra octubre completo.':'Enero al 2 de diciembre de 2026, contra el mismo tramo de 2025.';
+// 1
+const d=B.col?Math.round((A.col-B.col)/B.col*100):null;
+$('#t1').textContent=`Se colaron ${fmt(A.col)} m³${lugar} ${P.txt}`+(d===null?' (sin colados para comparar)':`, ${d>=0?d+' % más':Math.abs(d)+' % menos'} que en ${P.prevTxt}`);
+$('#col').innerHTML=`${fmt(A.col)}<span class="u">m³</span>`;$('#colChg').innerHTML=chg(A.col,B.col)+` <span class="def">vs. ${P.prevTxt}</span>`;
+const mx=Math.max(A.col,B.col)||1;
+$('#cmp').innerHTML=`<div><span>${S.per==='anio'?'2026':S.per==='mes'?'1–2 dic':'Noviembre'}</span><span class="bar" style="width:${A.col/mx*100}%"></span><b style="color:var(--ink)">${fmt(A.col)}</b></div><div><span>${S.per==='anio'?'2025':S.per==='mes'?'1–2 nov':'Octubre'}</span><span class="bar prev" style="width:${B.col/mx*100}%"></span><span>${fmt(B.col)}</span></div>`;
+$('#cot').innerHTML=`${fmt(A.cot)}<span class="u">m³</span>`;$('#cotChg').innerHTML=chg(A.cot,B.cot)+` <span class="def">vs. ${fmt(B.cot)}</span>`;
+$('#cotObr').textContent=`${fmt(A.nob)} ${A.nob===1?'obra':'obras'} · ${fmt(A.env)} ${A.env===1?'cotización enviada':'cotizaciones enviadas'}; las recotizaciones no suman m³.`;
+$('#per2').innerHTML=`${fmt(A.per)}<span class="u">m³</span>`;$('#perChg').innerHTML=chg(A.per,B.per,false)+` <span class="def">vs. ${fmt(B.per)}</span>`;
+$('#perDef').textContent=`${fmt(A.n)} ${A.n===1?'cotización marcada':'cotizaciones marcadas'} como perdidas en el periodo. Más perdido es peor.`;
+tabla();tipos();motivos();historia()}
+// 2 · tabla
+function tabla(){const lugar=S.plaza==='todas'?'':' en '+PN[S.plaza],q=norm(S.q),enPlaza=S.vista==='plaza'&&S.plaza==='todas'&&!q;
+$('#vista').hidden=S.plaza!=='todas';
+$('#t2').textContent=enPlaza?`${PL.length} plazas, de la que más coló a la que menos`:`Quién generó el volumen${lugar}`;
+document.querySelectorAll('#vista button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(enPlaza?'plaza':'vend')));
+const base=enPlaza?PL.map(p=>({...(A.p[p.id]||nuevo()),id:p.id,n:p.n,sub:`${p.v.length} vendedores`})):V.filter(v=>S.plaza==='todas'||v.p===S.plaza).map(v=>({...(A.v[v.id]||nuevo()),id:v.id,n:v.n,sub:PN[v.p]}));
+const filas=q?base.filter(f=>norm(f.n).includes(q)):base.slice(),k=S.sort;
+filas.sort((x,y)=>(k==='n'?x.n.localeCompare(y.n,'es'):x[k]-y[k])*S.dir);
+$('#cuantos').textContent=q?`${filas.length} de ${base.length} vendedores`:enPlaza?`${base.length} plazas`:`${base.length} vendedores`;
+const fm=Math.max(...base.map(f=>f.col),1);
+const fl=(c,t)=>`<th${S.sort===c?` aria-sort="${S.dir>0?'ascending':'descending'}"`:''}><button data-s="${c}">${t}${S.sort===c?(S.dir>0?' ▲':' ▼'):''}</button></th>`;
+$('#th').innerHTML=`<tr>${fl('n',enPlaza?'Plaza':'Vendedor')}${fl('col','m³ colados')}<th class="hs"><button disabled>% del colado</button></th>${fl('cot','m³ cotizados')}${fl('per','m³ perdidos')}</tr>`;
+$('#tb').innerHTML=(filas.length?filas.map(f=>`<tr data-id="${f.id}" tabindex="0"><td><b>${esc(f.n)}</b>${S.plaza==='todas'||enPlaza?`<small>${f.sub}</small>`:''}</td><td><div class="cb"><span class="bar" style="width:${f.col/fm*100}%"></span><b>${fmt(f.col)}</b></div></td><td class="hs">${pct(f.col,A.col)} %</td><td>${fmt(f.cot)}</td><td style="color:var(--per)">${fmt(f.per)}</td></tr>`).join(''):`<tr class="vacio"><td colspan="5">Ningún vendedor${lugar} coincide con «${esc(S.q.trim())}».</td></tr>`)+(q?'':`<tr class="tot"><td>Total${lugar}</td><td>${fmt(A.col)}</td><td class="hs">100 %</td><td>${fmt(A.cot)}</td><td>${fmt(A.per)}</td></tr>`);
+document.querySelectorAll('#th button[data-s]').forEach(b=>b.onclick=()=>{const c=b.dataset.s;if(S.sort===c)S.dir=-S.dir;else{S.sort=c;S.dir=c==='n'?1:-1}tabla();$(`#th button[data-s="${c}"]`).focus()});
+document.querySelectorAll('#tb tr[data-id]').forEach(tr=>{const go=()=>enPlaza?($('#plaza').value=tr.dataset.id,S.plaza=tr.dataset.id,S.mo=null,render(),scrollTo({top:0})):abrir(+tr.dataset.id,tr);tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})}
+// 3 · tipos de cliente
+const TONOS=[100,76,56,38,22];
+function tipos(){const ord=TIPOS.map((n,i)=>({n,i,v:A.ti[i]})).sort((x,y)=>y.v-x.v);if(S.ti===null)S.ti=ord[0].i;const ton=i=>`color-mix(in srgb,var(--col) ${TONOS[ord.findIndex(o=>o.i===i)]}%,var(--card))`;
+$('#t3').textContent=A.col?`${ord[0].n} y ${ord[1].n.toLowerCase()} suman ${pct(ord[0].v+ord[1].v,A.col)} % de lo colado`:'Aún no hay colados en el periodo';
+$('#stk').innerHTML=ord.map(o=>`<button data-t="${o.i}" class="${o.i===S.ti?'on':''}" title="${o.n}: ${fmt(o.v)} m³" aria-label="${o.n}: ${fmt(o.v)} m³" style="flex:${o.v||0.0001};background:${ton(o.i)}"></button>`).join('');
+const tm=Math.max(...ord.map(o=>o.v),1);
+$('#tipos').innerHTML=ord.map(o=>`<button class="row${o.i===S.ti?' on':''}" data-t="${o.i}" aria-pressed="${o.i===S.ti}"><span><i class="sw" style="background:${ton(o.i)}"></i>${o.n}</span><span class="bar" style="width:${o.v/tm*100}%;background:${ton(o.i)}"></span><span class="n">${fmt(o.v)} m³</span><span class="p">${pct(o.v,A.col)} %</span></button>`).join('');
+document.querySelectorAll('#tipos button,#stk button').forEach(b=>b.onclick=()=>{S.ti=+b.dataset.t;tipos()});
+const t=S.ti,m=A.ti[t],cli=Object.entries(A.tc[t]).map(([id,v])=>({c:CL[id],v})).sort((x,y)=>y.v-x.v),top=cli.slice(0,5),rest=cli.slice(5);
+$('#tdet').innerHTML=`<h3>${TIPOS[t]}${S.plaza==='todas'?'':' · '+PN[S.plaza]}</h3>`+(m?`<div class="cuatro"><div><span>m³ colados</span><b>${fmt(m)}</b></div><div><span>Del total colado</span><b>${pct(m,A.col)} %</b></div><div><span>Obras</span><b>${fmt(A.to[t].size)}</b></div><div><span>Clientes</span><b>${fmt(cli.length)}</b></div></div>
+<h3>Principales clientes por m³ colados</h3><ul>${top.map(({c,v})=>`<li><span>${esc(c.n)}<small>${esc(V[c.v].n)} · ${PN[c.p]}</small></span><b style="white-space:nowrap">${fmt(v)} m³</b></li>`).join('')}</ul>${rest.length?`<p class="def">Los otros ${rest.length} ${rest.length===1?'cliente suma':'clientes suman'} ${fmt(rest.reduce((s,x)=>s+x.v,0))} m³.</p>`:''}`:'<p class="def" style="margin:0">Sin colados de este tipo en el periodo.</p>')}
+// 4 · motivos
+function motivos(){const mo=MOTIVOS.map((n,i)=>({n,i,c:A.mn[i],m:A.mm[i]})).sort((x,y)=>y.m-x.m);if(S.mo===null)S.mo=mo[0].i;
+const top=mo[0];$('#t4').textContent=A.per?`«${top.n}» se llevó ${pct(top.m,A.per)} % del volumen perdido (${fmt(top.m)} m³)`:'No se perdió nada en el periodo';
+const mm=Math.max(...mo.map(o=>o.m),1);
+$('#mots').innerHTML=`<div class="row mot" style="cursor:default;font-size:12px;font-weight:700;color:var(--mut);padding-block:2px"><span>Motivo</span><span class="bw"></span><span class="c">Oportunidades</span><span style="text-align:right">m³</span><span style="text-align:right">%</span></div>`+mo.map(o=>`<button class="row mot${o.i===S.mo?' on':''}" data-m="${o.i}" aria-pressed="${o.i===S.mo}"><span>${o.n}</span><span class="bw"><span class="bar" style="display:block;width:${o.m/mm*100}%;background:${o.i===S.mo?'var(--per)':'color-mix(in srgb,var(--per) 40%,var(--card))'}"></span></span><span class="c">${o.c}</span><span class="n">${fmt(o.m)}</span><span class="p">${pct(o.m,A.per)} %</span></button>`).join('')+`<div class="row mot" style="cursor:default;font-weight:800;border-top:1px solid var(--line);border-radius:0"><span>Total</span><span class="bw"></span><span class="c" style="color:var(--ink)">${A.n}</span><span class="n">${fmt(A.per)}</span><span class="p">100 %</span></div>`;
+document.querySelectorAll('#mots button').forEach(b=>b.onclick=()=>{S.mo=+b.dataset.m;motivos()});
+const sel=A.lost.filter(q=>q.mo===S.mo).sort((x,y)=>y.m3-x.m3),sm=MOTIVOS[S.mo];
+const porC={};sel.forEach(q=>{if(q.comp)porC[q.comp]=(porC[q.comp]||0)+q.m3});const cs=Object.entries(porC).sort((x,y)=>y[1]-x[1]);
+$('#det').innerHTML=`<h3>${sm}: ${sel.length} ${sel.length===1?'oportunidad':'oportunidades'}, ${fmt(A.mm[S.mo])} m³</h3>${cs.length?`<p class="def" style="margin:0 0 8px">A quién se fue: ${cs.map(([n,v])=>`${n} ${fmt(v)} m³`).join(' · ')}</p>`:''}<ul>${sel.slice(0,6).map(q=>`<li><span>${q.obra}<small>${V[q.v].n} · ${PN[q.p]} · ${q.dia} ${MES[q.m]} ${q.y}${q.comp?' · '+q.comp:''}</small></span><b style="white-space:nowrap">${fmt(q.m3)} m³</b></li>`).join('')}</ul>${sel.length>6?`<p class="def">Las ${sel.length-6} restantes suman ${fmt(sel.slice(6).reduce((s,q)=>s+q.m3,0))} m³.</p>`:''}`}
+// 5 · evolución
+function serie(pl,vid){const out=[];for(let y=2024;y<=2026;y++)for(let m=0;m<12;m++){let v=0,va=0;SL.filter(s=>s.y===y&&s.m===m).forEach(s=>BY[s.k].forEach(x=>{if((pl==='todas'||x.p===pl)&&(vid==null||x.v===vid)){v+=x.col;if(s.d0===1)va+=x.col}}));out.push({y,m,v,va,enc:y===2026&&m===11})}return out}
+let SER=[];
+function historia(){SER=serie(S.plaza);const sum=(a,b)=>SER.slice(a,b).reduce((s,d)=>s+d.v,0),u12=sum(23,35),p12=sum(11,23),d=p12?Math.round((u12-p12)/p12*100):null;
+const est=d>3?'creciendo':d<-3?'bajando':'estable';const lugar=S.plaza==='todas'?'El negocio':PN[S.plaza];
+$('#t5').textContent=d===null?`${lugar}: sin historia para comparar los últimos 12 meses`:`${lugar} va ${est}: ${d>=0?'+':'−'}${Math.abs(d)} % en los últimos 12 meses completos contra los 12 anteriores`;
+const best=SER.slice(0,35).reduce((a,b)=>b.v>a.v?b:a);
+$('#hist').innerHTML=`<div><span class="def" style="margin:0">Últimos 12 meses (dic 25–nov 26)</span><b style="display:block;font-size:20px">${fmt(u12)} m³</b>${chg(u12,p12)}</div><div><span class="def" style="margin:0">Promedio por mes</span><b style="display:block;font-size:20px">${fmt(u12/12)} m³</b><span class="def">antes ${fmt(p12/12)} m³</span></div><div><span class="def" style="margin:0">Mejor mes</span><b style="display:block;font-size:20px">${fmt(best.v)} m³</b><span class="def">${MESL[best.m]} ${best.y}</span></div>`;draw();mesDet()}
+function datosMes(i){const d=SER[i],a=SER[i-12];if(!d)return null;const base=a?(d.enc?a.va:a.v):null;return{d,base,ch:base?Math.round((d.v-base)/base*100):null,ref:a?(d.enc?`1–2 dic ${a.y}`:`${MESL[a.m]} ${a.y}`):null}}
+function mesDet(){const x=datosMes(S.mes);if(!x)return;const{d,base,ch,ref}=x;
+$('#mesdet').innerHTML=`<span><b>${may(MESL[d.m])} ${d.y}</b>${d.enc?' (en curso, 2 días)':''}</span><span><b>${fmt(d.v)} m³</b> colados</span>`+(base===null?'<span class="def" style="margin:0">Sin el mismo mes del año anterior para comparar.</span>':`<span>${chg(d.v,base)} <span class="def">vs. ${ref} (${fmt(base)} m³)</span></span>`)}
+const fig=$('#fig'),svg=$('#svg'),tip=$('#tip');let GEO=null;
+function draw(){const W=fig.clientWidth,H=fig.clientHeight;if(!W||!SER.length)return;const l=W<520?40:52,rr=8,t=14,b=30,n=SER.length,iw=(W-l-rr)/n,bw=Math.max(3,iw*.7);
+let st=Math.max(...SER.map(d=>d.v))/4,p=10**Math.floor(Math.log10(st||1));st=[1,2,2.5,5,10].find(k=>k*p>=st)*p;const max=st*4,y=v=>t+(H-t-b)*(1-v/max);
+const sel=PER[S.per].meses.map(([a,c])=>a*12+c);let h='<defs><pattern id="ray" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:color-mix(in srgb,var(--col) 25%,var(--card))"/><rect width="2" height="5" style="fill:var(--col)"/></pattern></defs>';
+for(let i=0;i<=4;i++){const yy=y(st*i);h+=`<line x1="${l}" x2="${W-rr}" y1="${yy}" y2="${yy}" style="stroke:var(--line)"/><text x="${l-6}" y="${yy+4}" text-anchor="end">${fmt(st*i)}</text>`}
+if(SER[S.mes])h+=`<rect x="${l+S.mes*iw}" y="${t}" width="${iw}" height="${H-t-b}" rx="3" style="fill:color-mix(in srgb,var(--ink) 7%,transparent)"/>`;
+SER.forEach((d,i)=>{const x=l+i*iw+(iw-bw)/2,on=sel.includes(d.y*12+d.m),es=i===S.mes;h+=`<rect x="${x}" y="${y(d.v)}" width="${bw}" height="${Math.max(0,y(0)-y(d.v))}" rx="1.5" style="fill:${d.enc?'url(#ray)':on?'var(--col)':'color-mix(in srgb,var(--col) 32%,var(--card))'}${es?';stroke:var(--ink);stroke-width:2':''}"/>`;
+if(d.m===0)h+=`<line x1="${l+i*iw}" x2="${l+i*iw}" y1="${t}" y2="${H-b+4}" style="stroke:var(--line)"/><text x="${l+i*iw+2}" y="${H-8}">${W<520?d.y:'ene '+d.y}</text>`;else if(W>=760&&d.m%3===0)h+=`<text x="${l+i*iw+iw/2}" y="${H-8}" text-anchor="middle">${MES[d.m]}</text>`});
+const pts=[];for(let i=2;i<n-1;i++)pts.push(`${(l+i*iw+iw/2).toFixed(1)},${y((SER[i].v+SER[i-1].v+SER[i-2].v)/3).toFixed(1)}`);
+h+=`<polyline points="${pts.join(' ')}" fill="none" style="stroke:var(--ink)" stroke-width="2" stroke-linejoin="round"/>`;svg.innerHTML=h;GEO={l,iw,y}}
+const ro=new ResizeObserver(draw);ro.observe(fig);
+const idxDe=e=>Math.floor((e.clientX-svg.getBoundingClientRect().left-GEO.l)/GEO.iw);
+const elegirMes=i=>{if(!SER[i])return;S.mes=i;draw();mesDet()};
+svg.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!GEO)return;const i=idxDe(e),x=datosMes(i);if(!x){tip.hidden=true;return}
+tip.textContent=`${MESL[x.d.m]} ${x.d.y}${x.d.enc?' (2 días)':''}: ${fmt(x.d.v)} m³${x.ch===null?'':` · ${x.ch>=0?'+':''}${x.ch} %`}`;tip.hidden=false;
+const bx=svg.getBoundingClientRect(),cx=GEO.l+i*GEO.iw+GEO.iw/2;tip.style.left=Math.min(Math.max(cx,110),bx.width-110)+'px';tip.style.top=Math.max(GEO.y(x.d.v)-6,34)+'px'});
+svg.addEventListener('pointerleave',()=>tip.hidden=true);
+svg.addEventListener('click',e=>{if(GEO)elegirMes(idxDe(e))});
+svg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();elegirMes(Math.min(SER.length-1,Math.max(0,S.mes+(e.key==='ArrowRight'?1:-1))))}});
+// Panel lateral (detalle del vendedor y definiciones)
+const fuera=['header.app','.filtros','main'].map(s=>$(s));let volverA=null;
+function abrirPanel(html,desde){$('#panel').innerHTML=html;$('#panel').scrollTop=0;volverA=desde||document.activeElement;$('#velo').hidden=false;fuera.forEach(el=>el.inert=true);document.documentElement.classList.add('fijo');$('#cx').onclick=cerrar;$('#cx').focus()}
+function cerrar(){if($('#velo').hidden)return;$('#velo').hidden=true;fuera.forEach(el=>el.inert=false);document.documentElement.classList.remove('fijo');if(volverA&&document.contains(volverA))volverA.focus()}
+function abrir(id,desde){const v=V[id],a=A.v[id]||nuevo(),b=B.v[id]||nuevo(),P=PER[S.per];
+const s=serie('todas',id).slice(23,35),sm=Math.max(...s.map(d=>d.v),1),selM=P.meses.map(([x,c])=>x*12+c);
+const ti=TIPOS.map((n,i)=>({n,v:a.ti[i]})).sort((x,y)=>y.v-x.v),mo=MOTIVOS.map((n,i)=>({n,c:a.mn[i],v:a.mm[i]})).filter(o=>o.c).sort((x,y)=>y.v-x.v);
+const fila=(o,tot)=>`<div class="row"><span>${o.n}</span><span class="bar" style="width:${o.v/Math.max(tot,1)*100}%"></span><span class="n">${fmt(o.v)} m³</span><span class="p">${pct(o.v,tot)} %</span></div>`;
+abrirPanel(`<div class="phead"><button class="volver" id="cx">← Volver a la tabla</button><p class="sec">Detalle del vendedor</p><h2 id="pt" style="margin:0">${esc(v.n)}</h2>
+<p class="ctx">Plaza: <b>${PN[v.p]}</b> · Periodo: <b>${P.nombre}</b>, comparado con ${P.prevTxt}${S.plaza==='todas'?' · Viendo todo el negocio':''}</p></div>
+<div class="tres"><div><span class="def" style="margin:0">Colados</span><b>${fmt(a.col)} m³</b>${chg(a.col,b.col)}</div><div><span class="def" style="margin:0">Cotizados</span><b>${fmt(a.cot)} m³</b>${chg(a.cot,b.cot)}</div><div><span class="def" style="margin:0">Perdidos</span><b>${fmt(a.per)} m³</b>${chg(a.per,b.per,false)}</div></div>
+<p class="def" style="margin:0">Aporta ${pct(a.col,A.col)} % de lo colado${S.plaza==='todas'?' del negocio':' de '+PN[S.plaza]}. Cotizó ${fmt(a.nob)} ${a.nob===1?'obra':'obras'}.</p>
+<h4>m³ colados, últimos 12 meses</h4><div class="mini">${s.map(d=>`<span class="${selM.includes(d.y*12+d.m)?'u':''}" style="height:${d.v/sm*100}%" title="${MESL[d.m]} ${d.y}: ${fmt(d.v)} m³"></span>`).join('')}</div><div class="mlab"><span>dic 25</span><span>nov 26</span></div>
+<h4>A quién le vende</h4>${a.col?ti.map(o=>fila(o,a.col)).join(''):'<p class="def">Sin colados en el periodo.</p>'}
+<h4>Por qué perdió</h4>${mo.length?`<div class="row pm hd"><span>Motivo</span><span>Oportunidades</span><span style="text-align:right">m³</span><span style="text-align:right">%</span></div>`+mo.map(o=>`<div class="row pm"><span>${o.n}</span><span class="c">${o.c}</span><span class="n">${fmt(o.v)}</span><span class="p">${pct(o.v,a.per)} %</span></div>`).join('')+`<div class="row pm" style="font-weight:800"><span>Total</span><span class="c" style="color:var(--ink)">${a.n}</span><span class="n">${fmt(a.per)}</span><span class="p">100 %</span></div>`:'<p class="def">No perdió cotizaciones en el periodo.</p>'}`,desde)}
+function abrirDef(desde){abrirPanel(`<div class="phead"><button class="volver" id="cx">← Cerrar</button><h2 id="pt" style="margin:0">¿Cómo se calculan estos resultados?</h2></div><div class="defs"><ol>
+<li><b>m³ colados:</b> partidas coladas, por su fecha de colado. Cuenta el volumen realmente vendido y colado cuando se capturó; si no, el de la partida. Nunca el cotizado.</li>
+<li><b>m³ cotizados:</b> las obras con cotizaciones enviadas en el periodo, cada obra una sola vez, con su última cotización enviada en ese periodo. Ejemplo: se cotizan 100, luego 120 y al final 110 m³: cuenta 110, no 330. El historial de cotizaciones se conserva; solo no se suma dos veces.</li>
+<li><b>m³ perdidos:</b> cotizaciones marcadas como perdidas en el periodo, por la fecha en que se marcaron. Una cotización vencida no es una venta perdida.</li>
+<li><b>Colado y cotizado no son una tasa de conversión.</b> Una obra puede cotizarse en un mes y colarse en otro, así que no se divide uno entre otro.</li>
+<li><b>Comparación:</b> siempre contra el mismo tramo del periodo anterior. «Este mes» al día 2 se compara con el 1 y 2 del mes pasado; «Este año», con el mismo tramo del año pasado. Si el anterior es cero, no se da porcentaje.</li>
+<li><b>Periodo al abrir:</b> los primeros 5 días del mes abre en «Mes pasado».</li>
+<li><b>Tipos de cliente y motivos de pérdida:</b> salen de los catálogos del negocio (Configuración). Cambiar un catálogo no cambia lo ya registrado. El tipo es el del cliente principal de la obra.</li>
+<li><b>Tendencia:</b> los últimos 12 meses completos contra los 12 anteriores, sin el mes en curso. Más de +3 %: creciendo; menos de −3 %: bajando; en medio: estable. Si los 12 anteriores son cero, no hay porcentaje.</li>
+<li><b>Solo el dueño:</b> esta pantalla responde las preguntas del dueño. La del gerente se define después.</li>
+<li><b>Dinero:</b> por ahora todo en m³. Más adelante pueden entrar datos de dinero como información secundaria.</li>
+<li>Concretera, plazas, vendedores, clientes, obras y competidores son ficticios.</li></ol></div>`,desde)}
+$('#velo').onclick=e=>{if(e.target.id==='velo')cerrar()};
+document.addEventListener('keydown',e=>{if($('#velo').hidden)return;if(e.key==='Escape'){cerrar();return}
+if(e.key==='Tab'){const f=[...$('#panel').querySelectorAll('button,[href],input,[tabindex]:not([tabindex="-1"])')];if(!f.length)return;const p=f[0],u=f[f.length-1];
+if(!$('#panel').contains(document.activeElement)){e.preventDefault();p.focus()}else if(e.shiftKey&&document.activeElement===p){e.preventDefault();u.focus()}else if(!e.shiftKey&&document.activeElement===u){e.preventDefault();p.focus()}}});
+$('#plaza').value=S.plaza;render();
+}
+</script>
+</body>
+</html>
